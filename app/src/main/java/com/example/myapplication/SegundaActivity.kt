@@ -7,15 +7,11 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat.enableEdgeToEdge
-import androidx.core.view.WindowInsetsCompat
 
 class SegundaActivity : AppCompatActivity() {
 
     private lateinit var volver: Button
     private lateinit var numeroIntroducido: EditText
-
     private lateinit var comprobarButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,25 +19,21 @@ class SegundaActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_segunda)
 
-        val nombre: String = intent.extras?.getString("nombre")?: "Ningún nombre introducido"
-        val nombreMotrar = findViewById<TextView>(R.id.mostrarNombre)
-
-        nombreMotrar.text = "Perfecto, $nombre, te toca adivinar un número entre el 1 y el 3"
+        val nombre = intent.getStringExtra("nombre") ?: "Ningún nombre"
+        val nombreMostrar = findViewById<TextView>(R.id.mostrarNombre)
+        nombreMostrar.text = "Perfecto, $nombre, te toca adivinar un número entre el 1 y el 3"
 
         initComponent()
-        initListener()
-        comprovaNumero()
+        initListeners()
     }
 
-    private fun initComponent(){
-        volver = findViewById<Button>(R.id.volver)
-        numeroIntroducido = findViewById<EditText>(R.id.introduceNumero)
-        comprobarButton = findViewById<Button>(R.id.comprobarButton)
-
+    private fun initComponent() {
+        volver = findViewById(R.id.volver)
+        numeroIntroducido = findViewById(R.id.introduceNumero)
+        comprobarButton = findViewById(R.id.comprobarButton)
     }
 
-    private fun initListener(){
-
+    private fun initListeners() {
         volver.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
             startActivity(intent)
@@ -52,26 +44,27 @@ class SegundaActivity : AppCompatActivity() {
         }
     }
 
-    private fun comprovaNumero(){
+    private fun comprovaNumero() {
+        val digit = numeroIntroducido.text.toString().trim()
+        val numeroConvertido = digit.toIntOrNull()
+        val nombre = intent.getStringExtra("nombre") ?: "Ningún nombre"
 
-        val digit = numeroIntroducido.text.toString().trim();
-
-        val numeroConvertido  = digit.toIntOrNull()
-
-
-        if( numeroConvertido in 1.. 3){
-
-            if (numeroConvertido == 3){
-                val intent = Intent(this, correcte::class.java )
+        if (numeroConvertido in 1..3) {
+            if (numeroConvertido == 3) {
+                val intent = Intent(this, correcte::class.java)
+                intent.putExtra("nombre", nombre)
+                intent.putExtra("numeroIntroducido", numeroConvertido)
+                intent.putExtra("numeroCorrecto", 3)
                 startActivity(intent)
             } else {
-                val intent = Intent(this, incorrecte::class.java )
+                val intent = Intent(this, incorrecte::class.java)
+                intent.putExtra("nombre", nombre)
+                intent.putExtra("numeroIntroducido", numeroConvertido)
+                intent.putExtra("numeroCorrecto", 3)
                 startActivity(intent)
             }
-
         } else {
-            numeroIntroducido.error = "Error, escoga del 1 al 3"
+            numeroIntroducido.error = "Error, escoge del 1 al 3"
         }
-
     }
 }
